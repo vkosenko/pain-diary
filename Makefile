@@ -45,7 +45,7 @@ console: ## Run bin/console, e.g. make console c="cache:clear"
 
 ## —— Database ————————————————————————————————————————————————————————
 migration: ## Generate a migration from entity changes
-	@$(CONSOLE) make:migration
+	@$(CONSOLE) doctrine:migrations:diff
 
 migrate: ## Run pending migrations
 	@$(CONSOLE) doctrine:migrations:migrate --no-interaction
