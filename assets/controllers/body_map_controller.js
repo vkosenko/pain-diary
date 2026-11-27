@@ -36,7 +36,7 @@ function buildRegionMuscles(groups) {
 }
 
 export default class extends Controller {
-    static targets = ['chart', 'row', 'frontButton', 'backButton'];
+    static targets = ['chart', 'row'];
 
     connect() {
         this.chart = new BodyChart(this.chartTarget, {
