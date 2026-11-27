@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add pain entry{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Add pain entry</h1>
+
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <div class="row g-4" data-controller="body-map">
+        <div class="col-lg-5 text-center">
+            <div class="btn-group mb-3" role="group" aria-label="Body view">
+                <button type="button" class="btn btn-outline-secondary active"
+                        data-body-map-target="frontButton" data-action="body-map#showFront">Front</button>
+                <button type="button" class="btn btn-outline-secondary"
+                        data-body-map-target="backButton" data-action="body-map#showBack">Back</button>
+            </div>
+            <div class="body-map" data-body-map-target="chart"></div>
+            <p class="text-muted small mt-2">Click on an arm or a leg to select it.</p>
+        </div>
+
+        <div class="col-lg-7">
+            {{ form_row(form.occurredAt) }}
+            {{ form_errors(form.pains) }}
+
+            {% for pain in form.pains %}
+                {% set region = pain.vars.data.region %}
+                <div class="card mb-2" data-body-map-target="row" data-region="{{ region.value }}">
+                    <div class="card-body">
+                        {{ form_widget(pain.selected, {
+                            label: region.label,
+                            label_attr: {class: 'checkbox-switch fw-semibold'},
+                            attr: {'data-action': 'change->body-map#sync'}
+                        }) }}
+
+                        <div class="d-flex align-items-center gap-3 mt-2" data-intensity>
+                            {{ form_widget(pain.intensity, {
+                                type: 'range',
+                                attr: pain.intensity.vars.attr|merge({'data-action': 'input->body-map#sync'})
+                            }) }}
+                            <output class="badge text-bg-secondary fs-6">{{ pain.intensity.vars.value }}</output>
+                        </div>
+                        {{ form_errors(pain.intensity) }}
+                    </div>
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary mt-3">Save entry</button>
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

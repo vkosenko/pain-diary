@@ -20,6 +20,7 @@ RUN install-php-extensions \
     zip
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN git config --system --add safe.directory /app
 
 COPY --link frankenphp/conf.d/10-app.ini $PHP_INI_DIR/conf.d/
 COPY --link frankenphp/Caddyfile /etc/frankenphp/Caddyfile
