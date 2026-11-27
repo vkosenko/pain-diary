@@ -8,12 +8,6 @@
     {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
     <div class="row g-4" data-controller="body-map">
         <div class="col-lg-5 text-center">
-            <div class="btn-group mb-3" role="group" aria-label="Body view">
-                <button type="button" class="btn btn-outline-secondary active"
-                        data-body-map-target="frontButton" data-action="body-map#showFront">Front</button>
-                <button type="button" class="btn btn-outline-secondary"
-                        data-body-map-target="backButton" data-action="body-map#showBack">Back</button>
-            </div>
             <div class="body-map" data-body-map-target="chart"></div>
             <p class="text-muted small mt-2">Click on an arm or a leg to select it.</p>
         </div>
