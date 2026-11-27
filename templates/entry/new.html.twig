@@ -22,27 +22,31 @@
             {{ form_row(form.occurredAt) }}
             {{ form_errors(form.pains) }}
 
-            {% for pain in form.pains %}
-                {% set region = pain.vars.data.region %}
-                <div class="card mb-2" data-body-map-target="row" data-region="{{ region.value }}">
-                    <div class="card-body">
-                        {{ form_widget(pain.selected, {
-                            label: region.label,
-                            label_attr: {class: 'checkbox-switch fw-semibold'},
-                            attr: {'data-action': 'change->body-map#sync'}
-                        }) }}
+            <div class="row row-cols-1 row-cols-sm-2 g-2">
+                {% for pain in form.pains %}
+                    {% set region = pain.vars.data.region %}
+                    <div class="col">
+                        <div class="card h-100" data-body-map-target="row" data-region="{{ region.value }}">
+                            <div class="card-body">
+                                {{ form_widget(pain.selected, {
+                                    label: region.label,
+                                    label_attr: {class: 'checkbox-switch fw-semibold'},
+                                    attr: {'data-action': 'change->body-map#sync'}
+                                }) }}
 
-                        <div class="d-flex align-items-center gap-3 mt-2" data-intensity>
-                            {{ form_widget(pain.intensity, {
-                                type: 'range',
-                                attr: pain.intensity.vars.attr|merge({'data-action': 'input->body-map#sync'})
-                            }) }}
-                            <output class="badge text-bg-secondary fs-6">{{ pain.intensity.vars.value }}</output>
+                                <div class="d-flex align-items-center gap-3 mt-2" data-intensity>
+                                    {{ form_widget(pain.intensity, {
+                                        type: 'range',
+                                        attr: pain.intensity.vars.attr|merge({'data-action': 'input->body-map#sync'})
+                                    }) }}
+                                    <output class="badge text-bg-secondary fs-6">{{ pain.intensity.vars.value }}</output>
+                                </div>
+                                {{ form_errors(pain.intensity) }}
+                            </div>
                         </div>
-                        {{ form_errors(pain.intensity) }}
                     </div>
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
 
             <button type="submit" class="btn btn-primary mt-3">Save entry</button>
         </div>

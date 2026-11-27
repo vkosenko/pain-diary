@@ -2,9 +2,16 @@ import { Controller } from '@hotwired/stimulus';
 import { BodyChart, ViewSide, MUSCLE_GROUPS } from 'body-muscles';
 
 /**
- * Maps the library's muscle IDs (e.g. "biceps-left") to our four regions.
- * Hands count as arm, feet as leg. Everything else is not selectable.
+ * Maps the library's muscle IDs (e.g. "biceps-left") to our regions
+ * by muscle prefix + side suffix. Everything else is not selectable.
  */
+const REGION_PREFIXES = {
+    upper_arm: ['biceps', 'triceps'],
+    lower_arm: ['forearm', 'elbow', 'hand'],
+    upper_leg: ['quads', 'hamstrings', 'adductors', 'hip-flexor'],
+    lower_leg: ['tibialis', 'calves', 'knee', 'foot'],
+};
+
 const REGION_MUSCLES = buildRegionMuscles(MUSCLE_GROUPS);
 
 const MUSCLE_TO_REGION = Object.fromEntries(
@@ -12,17 +19,20 @@ const MUSCLE_TO_REGION = Object.fromEntries(
 );
 
 function buildRegionMuscles(groups) {
-    const extras = groups['Hands & Feet'] ?? [];
-    const arms = [...groups.Arms, ...extras.filter((id) => id.startsWith('hand-'))];
-    const legs = [...groups.Legs, ...extras.filter((id) => id.startsWith('foot-'))];
-    const side = (ids, s) => ids.filter((id) => id.endsWith(`-${s}`));
+    const regions = {};
+    for (const id of Object.values(groups).flat()) {
+        const side = id.match(/-(left|right)$/)?.[1];
+        if (!side) {
+            continue;
+        }
+        for (const [part, prefixes] of Object.entries(REGION_PREFIXES)) {
+            if (prefixes.some((prefix) => id.startsWith(`${prefix}-`))) {
+                (regions[`${part}_${side}`] ??= []).push(id);
+            }
+        }
+    }
 
-    return {
-        arm_left: side(arms, 'left'),
-        arm_right: side(arms, 'right'),
-        leg_left: side(legs, 'left'),
-        leg_right: side(legs, 'right'),
-    };
+    return regions;
 }
 
 export default class extends Controller {
