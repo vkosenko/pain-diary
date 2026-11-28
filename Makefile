@@ -50,6 +50,9 @@ migration: ## Generate a migration from entity changes
 migrate: ## Run pending migrations
 	@$(CONSOLE) doctrine:migrations:migrate --no-interaction
 
+fixtures: ## Load demo data (purges the database!)
+	@$(CONSOLE) doctrine:fixtures:load --no-interaction
+
 ## —— Helpers —————————————————————————————————————————————————————————
 perms: ## Give files created inside the container back to the host user
 	@$(DOCKER_COMP) run --rm --no-deps --entrypoint "" php chown -R $(shell id -u):$(shell id -g) .
