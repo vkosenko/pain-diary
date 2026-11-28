@@ -1,0 +1,27 @@
+{% if result.pageCount > 1 %}
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item{% if not result.hasPrevious %} disabled{% endif %}">
+                {% if result.hasPrevious %}
+                    <a class="page-link" href="{{ path('app_entry_index', query|merge({page: result.page - 1})) }}" aria-label="Previous">&laquo;</a>
+                {% else %}
+                    <span class="page-link" aria-hidden="true">&laquo;</span>
+                {% endif %}
+            </li>
+
+            {% for p in max(1, result.page - 2)..min(result.pageCount, result.page + 2) %}
+                <li class="page-item{% if p == result.page %} active{% endif %}">
+                    <a class="page-link" href="{{ path('app_entry_index', query|merge({page: p})) }}"{% if p == result.page %} aria-current="page"{% endif %}>{{ p }}</a>
+                </li>
+            {% endfor %}
+
+            <li class="page-item{% if not result.hasNext %} disabled{% endif %}">
+                {% if result.hasNext %}
+                    <a class="page-link" href="{{ path('app_entry_index', query|merge({page: result.page - 1})) }}" aria-label="Next">&raquo;</a>
+                {% else %}
+                    <span class="page-link" aria-hidden="true">&raquo;</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+{% endif %}

@@ -26,7 +26,6 @@ class Entry
 
     /** @var Collection<int, Pain> */
     #[ORM\OneToMany(targetEntity: Pain::class, mappedBy: 'entry', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['region' => 'ASC'])]
     private Collection $pains;
 
     public function __construct(\DateTimeImmutable $occurredAt)
@@ -55,6 +54,27 @@ class Entry
     public function getPains(): Collection
     {
         return $this->pains;
+    }
+
+    /**
+     * Pains sorted like the BodyRegion cases (arms first, then legs; left before right).
+     *
+     * @return list<Pain>
+     */
+    public function getPainsInBodyOrder(): array
+    {
+        $order = array_flip(array_map(
+            static fn (BodyRegion $region): string => $region->value,
+            BodyRegion::cases(),
+        ));
+
+        $pains = $this->pains->toArray();
+        usort(
+            $pains,
+            static fn (Pain $a, Pain $b): int => $order[$a->getRegion()->value] <=> $order[$b->getRegion()->value],
+        );
+
+        return $pains;
     }
 
     public function addPain(BodyRegion $region, int $intensity): Pain
