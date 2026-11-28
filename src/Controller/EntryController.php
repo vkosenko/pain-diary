@@ -28,12 +28,16 @@ final class EntryController extends AbstractController
         #[MapQueryParameter] int $page = 1,
         #[MapQueryParameter] string $sort = '',
         #[MapQueryParameter] string $direction = '',
-        #[MapQueryParameter] string $region = '',
+         #[MapQueryParameter] array $regions = [],
     ): Response {
         // Unknown values fall back to defaults instead of producing errors
         $sortBy = EntrySort::tryFrom($sort) ?? EntrySort::OccurredAt;
         $sortDirection = SortDirection::tryFrom($direction) ?? SortDirection::Desc;
-        $regionFilter = BodyRegion::tryFrom($region);
+        // Keep only valid region values, ignore unknown ones
+        $regionFilter = array_values(array_filter(array_map(
+            static fn (mixed $value): ?BodyRegion => \is_string($value) ? BodyRegion::tryFrom($value) : null,
+            $regions,
+        )));
 
         $result = $entryRepository->findPaginated($page, $sortBy, $sortDirection, $regionFilter);
 
@@ -41,13 +45,13 @@ final class EntryController extends AbstractController
             'result' => $result,
             'sort' => $sortBy,
             'direction' => $sortDirection,
-            'region' => $regionFilter,
-            'regions' => BodyRegion::cases(),
+            'selectedRegions' => $regionFilter,
+            'allRegions' => BodyRegion::cases(),
             // Current list state, reused for sort/pagination/delete links
             'query' => array_filter([
                 'sort' => $sortBy->value,
                 'direction' => $sortDirection->value,
-                'region' => $regionFilter?->value,
+                'regions' => array_map(static fn (BodyRegion $r): string => $r->value, $regionFilter),
                 'page' => $result->page,
             ]),
         ]);

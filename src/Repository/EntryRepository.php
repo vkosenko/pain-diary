@@ -31,12 +31,13 @@ class EntryRepository extends ServiceEntityRepository
         int $page,
         EntrySort $sort = EntrySort::OccurredAt,
         SortDirection $direction = SortDirection::Desc,
-        ?BodyRegion $region = null,
+        /** @var list<BodyRegion> $regions */
+        array $regions = [], 
     ): PaginatedResult {
         $page = max(1, $page);
-        $total = $this->countFiltered($region);
+        $total = $this->countFiltered($regions);
 
-        $qb = $this->createFilteredQueryBuilder($region)
+        $qb = $this->createFilteredQueryBuilder($regions)
             ->addSelect(sprintf(
                 '(SELECT MAX(p_max.intensity) FROM %s p_max WHERE p_max.entry = e) AS HIDDEN maxIntensity',
                 Pain::class,
@@ -56,23 +57,31 @@ class EntryRepository extends ServiceEntityRepository
         return new PaginatedResult($entries, $total, $page, self::PER_PAGE);
     }
 
-    private function countFiltered(?BodyRegion $region): int
+        /**
+     * @param list<BodyRegion> $regions
+     */
+    private function countFiltered(array $regions): int
     {
-        return (int) $this->createFilteredQueryBuilder($region)
+        return (int) $this->createFilteredQueryBuilder($regions)
             ->select('COUNT(e.id)')
             ->getQuery()
             ->getSingleScalarResult();
     }
 
-    private function createFilteredQueryBuilder(?BodyRegion $region): QueryBuilder
+    /**
+     * Entries containing at least one of the given regions.
+     *
+     * @param list<BodyRegion> $regions
+     */
+    private function createFilteredQueryBuilder(array $regions): QueryBuilder
     {
         $qb = $this->createQueryBuilder('e');
 
-        if (null !== $region) {
+        if ([] !== $regions) {
             $qb->andWhere(sprintf(
-                'EXISTS (SELECT p_region.id FROM %s p_region WHERE p_region.entry = e AND p_region.region = :region)',
+                'EXISTS (SELECT p_region.id FROM %s p_region WHERE p_region.entry = e AND p_region.region IN (:regions))',
                 Pain::class,
-            ))->setParameter('region', $region->value);
+            ))->setParameter('regions', array_map(static fn (BodyRegion $r): string => $r->value, $regions));
         }
 
         return $qb;
