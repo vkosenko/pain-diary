@@ -8,3 +8,4 @@ services:
     environment:
       SERVER_NAME: ":80"
       APP_SECRET: ${APP_SECRET:?APP_SECRET must be set}
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:?APP_PASSWORD_HASH must be set}
