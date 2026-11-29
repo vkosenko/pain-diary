@@ -1,11 +1,25 @@
-# Prod – used as: docker compose -f compose.yaml -f compose.prod.yaml up -d
-# Traefik network + labels will be added in the deployment step.
+# Prod – on the server: docker compose up -d
+# (COMPOSE_FILE=compose.yaml:compose.prod.yaml is set in the server's .env)
 services:
   php:
-    build:
-      context: .
-      target: prod
+    image: ${PHP_IMAGE:?PHP_IMAGE must be set}
     environment:
       SERVER_NAME: ":80"
       APP_SECRET: ${APP_SECRET:?APP_SECRET must be set}
       APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:?APP_PASSWORD_HASH must be set}
+      TRUSTED_PROXIES: PRIVATE_SUBNETS
+    networks:
+      - default
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.${INSTANCE_NAME:?}.rule=Host(`${APP_HOST:?}`)"
+      - "traefik.http.routers.${INSTANCE_NAME:?}.entrypoints=web"
+      - "traefik.http.services.${INSTANCE_NAME:?}.loadbalancer.server.port=80"
+
+  # database stays in the project-internal default network only
+
+networks:
+  traefik_proxy:
+    external: true
