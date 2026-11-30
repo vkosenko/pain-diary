@@ -1,8 +1,8 @@
 {
-    "name": "symfony/skeleton",
+    "name": "vkosenko/pain-diary",
     "type": "project",
     "license": "MIT",
-    "description": "A minimal Symfony project recommended to create bare bones applications",
+    "description": "Pain diary: record pain intensity per body region",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
