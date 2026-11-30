@@ -10,7 +10,7 @@ COMPOSER    = $(PHP_CONT) composer
 c ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help build up start down logs sh composer console migration migrate perms cert
+.PHONY: help build up start down logs sh composer console migration migrate perms cert fixtures
 
 ## —— Help ————————————————————————————————————————————————————————————
 help: ## Show this help
