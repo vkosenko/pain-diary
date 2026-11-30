@@ -83,7 +83,7 @@ jobs:
 
       - name: Smoke test
         env:
-          APP_HOST: ${{ vars.APP_HOST }}
+          APP_HOST: ${{ vars.APP_URL }}
         run: |
           ssh "$SSH_TARGET" "curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
             --retry 5 --retry-delay 3 --retry-all-errors \
