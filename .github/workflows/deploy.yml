@@ -82,4 +82,9 @@ jobs:
           SCRIPT
 
       - name: Smoke test
-        run: curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.APP_URL }}/login"
+        env:
+          APP_HOST: ${{ vars.APP_HOST }}
+        run: |
+          ssh "$SSH_TARGET" "curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' \
+            --retry 5 --retry-delay 3 --retry-all-errors \
+            -H 'Host: $APP_HOST' http://localhost/login"
