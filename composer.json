@@ -1,7 +1,7 @@
 {
     "name": "vkosenko/pain-diary",
     "type": "project",
-    "license": "MIT",
+    "license": "proprietary",
     "description": "Pain diary: record pain intensity per body region",
     "minimum-stability": "stable",
     "prefer-stable": true,
