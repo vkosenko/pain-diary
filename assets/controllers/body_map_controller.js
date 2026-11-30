@@ -53,20 +53,6 @@ export default class extends Controller {
         this.chart = null;
     }
 
-    showFront() {
-        this.setView(ViewSide.FRONT);
-    }
-
-    showBack() {
-        this.setView(ViewSide.BACK);
-    }
-
-    setView(view) {
-        this.chart.update({ view });
-        this.frontButtonTarget.classList.toggle('active', view === ViewSide.FRONT);
-        this.backButtonTarget.classList.toggle('active', view === ViewSide.BACK);
-    }
-
     toggleRegion(region) {
         if (!region) {
             return; // only arms and legs are selectable
