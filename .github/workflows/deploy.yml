@@ -1,0 +1,85 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    name: Build image
+    runs-on: ubuntu-24.04-arm # native ARM runner, the VPS is aarch64
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: prod
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to demo
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: demo
+      url: ${{ vars.APP_URL }}
+    concurrency:
+      group: deploy-demo
+      cancel-in-progress: false
+    env:
+      SSH_TARGET: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload compose files
+        run: scp compose.yaml compose.prod.yaml "$SSH_TARGET:$DEPLOY_PATH/"
+
+      - name: Pull and restart
+        run: |
+          ssh "$SSH_TARGET" "DEPLOY_PATH='$DEPLOY_PATH' NEW_IMAGE='$IMAGE:$GITHUB_SHA' bash -s" <<'SCRIPT'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          sed -i "s|^PHP_IMAGE=.*|PHP_IMAGE=${NEW_IMAGE}|" .env
+          docker compose pull php
+          docker compose up -d --wait --wait-timeout 180
+          docker image prune -f
+          SCRIPT
+
+      - name: Smoke test
+        run: curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.APP_URL }}/login"
