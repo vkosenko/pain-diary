@@ -52,7 +52,7 @@ jobs:
       group: deploy-demo
       cancel-in-progress: false
     env:
-      SSH_TARGET: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
+      SSH_TARGET: ${{ vars.SSH_USER }}@${{ secrets.SSH_HOST }}
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
     steps:
       - uses: actions/checkout@v4
