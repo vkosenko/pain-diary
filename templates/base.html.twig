@@ -11,15 +11,18 @@
 </head>
 <body class="bg-light">
 <nav class="navbar navbar-expand bg-white border-bottom mb-4">
-    {% if app.user %}
-        <div class="navbar-nav">
-            <a class="nav-link" href="{{ path('app_entry_index') }}">Entries</a>
-            <a class="nav-link" href="{{ path('app_entry_new') }}">Add entry</a>
-        </div>
-        <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="{{ logout_path() }}">Sign out</a>
-        </div>
-    {% endif %}
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="{{ path('app_entry_index') }}">Pain Diary</a>
+        {% if app.user %}
+            <div class="navbar-nav">
+                <a class="nav-link" href="{{ path('app_entry_index') }}">Entries</a>
+                <a class="nav-link" href="{{ path('app_entry_new') }}">Add entry</a>
+            </div>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ logout_path() }}">Sign out</a>
+            </div>
+        {% endif %}
+    </div>
 </nav>
 
 <main class="container pb-5">
