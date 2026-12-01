@@ -2,7 +2,7 @@
 # Usage: make <target>   (make help shows all targets)
 
 DOCKER_COMP = docker compose
-PHP_CONT    = $(DOCKER_COMP) exec php
+PHP_CONT    = $(DOCKER_COMP) exec $(if $(CI),-T,) php
 CONSOLE     = $(PHP_CONT) bin/console
 COMPOSER    = $(PHP_CONT) composer
 
@@ -60,3 +60,9 @@ perms: ## Give files created inside the container back to the host user
 cert: ## Export local Caddy root CA (import into Windows trust store, do not commit)
 	@$(DOCKER_COMP) cp php:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
 	@echo "-> caddy-root.crt exported. Import into 'Trusted Root Certification Authorities'."
+
+## —— Tests ———————————————————————————————————————————————————————————
+test: ## Run the test suite, e.g. make test c="--filter=EntryTest"
+	@$(CONSOLE) doctrine:database:create --env=test --if-not-exists --no-interaction
+	@$(CONSOLE) doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
+	@$(PHP_CONT) bin/phpunit $(c)

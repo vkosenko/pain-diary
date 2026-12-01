@@ -6,6 +6,7 @@
     <h1 class="h3 mb-4">Add pain entry</h1>
 
     {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    {{ form_errors(form) }}
     <div class="row g-4" data-controller="body-map">
         <div class="col-lg-5 text-center">
             <div class="body-map" data-body-map-target="chart"></div>

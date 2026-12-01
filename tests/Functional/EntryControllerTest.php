@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Functional;
+
+use App\Entity\Entry;
+use App\Enum\BodyRegion;
+use App\Repository\EntryRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
+
+final class EntryControllerTest extends WebTestCase
+{
+    private KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        $this->client = self::createClient();
+
+        // Log in the real "demo" user from the configured provider. A hand-built user
+        // would differ in its password hash, and Symfony would log it out on the next request.
+        $userProvider = self::getContainer()->get('security.user.provider.concrete.app_users');
+        self::assertInstanceOf(UserProviderInterface::class, $userProvider);
+
+        $this->client->loginUser($userProvider->loadUserByIdentifier('demo'));
+    }
+
+    public function testCreatesEntryWithSelectedRegions(): void
+    {
+        $crawler = $this->client->request('GET', '/entries/new');
+        self::assertResponseIsSuccessful();
+
+        $form = $crawler->selectButton('Save entry')->form();
+        $form['pain_entry[pains][0][selected]']->tick();   // left upper arm
+        $form['pain_entry[pains][0][intensity]'] = '7';
+        $form['pain_entry[pains][7][selected]']->tick();   // right lower leg
+        $form['pain_entry[pains][7][intensity]'] = '3';
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/entries');
+
+        $entries = $this->repository()->findAll();
+        self::assertCount(1, $entries);
+
+        $painsByRegion = [];
+        foreach ($entries[0]->getPains() as $pain) {
+            $painsByRegion[$pain->getRegion()->value] = $pain->getIntensity();
+        }
+        self::assertEqualsCanonicalizing(['upper_arm_left' => 7, 'lower_leg_right' => 3], $painsByRegion);
+    }
+
+    public function testRejectsEntryWithoutSelectedRegion(): void
+    {
+        $this->client->request('GET', '/entries/new');
+
+        $this->client->submitForm('Save entry');
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Please select at least one body region.');
+        self::assertCount(0, $this->repository()->findAll());
+    }
+
+    public function testListShowsEntries(): void
+    {
+        $this->createEntry(BodyRegion::UpperArmLeft, 5);
+        $this->createEntry(BodyRegion::LowerLegRight, 8);
+
+        $this->client->request('GET', '/entries');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(2, 'tbody tr');
+    }
+
+    public function testDeletesEntry(): void
+    {
+        $entry = $this->createEntry(BodyRegion::UpperLegLeft, 4);
+        $id = $entry->getId();
+
+        $crawler = $this->client->request('GET', '/entries');
+        $form = $crawler->filter(sprintf('form[action^="/entries/%d/delete"]', $id))->form();
+        $this->client->submit($form);
+
+        self::assertResponseRedirects();
+        self::assertNull($this->repository()->find($id));
+    }
+
+    private function createEntry(BodyRegion $region, int $intensity): Entry
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        $entry = new Entry(new \DateTimeImmutable('-1 hour'));
+        $entry->addPain($region, $intensity);
+        $entityManager->persist($entry);
+        $entityManager->flush();
+
+        return $entry;
+    }
+
+    private function repository(): EntryRepository
+    {
+        $repository = self::getContainer()->get(EntryRepository::class);
+        self::assertInstanceOf(EntryRepository::class, $repository);
+
+        return $repository;
+    }
+}

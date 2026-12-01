@@ -19,3 +19,5 @@ services:
   database:
     ports:
       - "3306:3306"
+    volumes:
+      - ./docker/mysql/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
