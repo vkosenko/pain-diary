@@ -82,6 +82,28 @@ final class EntryController extends AbstractController
         ]);
     }
 
+    #[Route('/{id}/edit', name: 'app_entry_edit', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['GET', 'POST'])]
+    public function edit(Entry $entry, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $input = PainEntryInput::fromEntry($entry);
+        $form = $this->createForm(PainEntryType::class, $input);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $input->applyTo($entry);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Entry updated.');
+
+            return $this->redirectToRoute('app_entry_index');
+        }
+
+        return $this->render('entry/edit.html.twig', [
+            'form' => $form,
+            'entry' => $entry,
+        ]);
+    }
+
     #[Route('/{id}/delete', name: 'app_entry_delete', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['POST'])]
     public function delete(Entry $entry, Request $request, EntityManagerInterface $entityManager): Response
     {

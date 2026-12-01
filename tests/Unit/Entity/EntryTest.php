@@ -68,7 +68,7 @@ final class EntryTest extends TestCase
         );
     }
 
-        public function testEndMustNotBeBeforeStart(): void
+    public function testEndMustNotBeBeforeStart(): void
     {
         $this->expectException(\DomainException::class);
 
@@ -85,5 +85,41 @@ final class EntryTest extends TestCase
     public function testDurationIsNullWithoutEnd(): void
     {
         self::assertNull((new Entry(new \DateTimeImmutable()))->getDurationInMinutes());
+    }
+
+    public function testSyncPainsUpdatesRemovesAndAdds(): void
+    {
+        $entry = new Entry(new \DateTimeImmutable());
+        $kept = $entry->addPain(BodyRegion::UpperArmLeft, 3);
+        $entry->addPain(BodyRegion::LowerLegRight, 6);
+
+        $entry->syncPains(['upper_arm_left' => 9, 'upper_leg_left' => 2]);
+
+        $intensities = [];
+        foreach ($entry->getPains() as $pain) {
+            $intensities[$pain->getRegion()->value] = $pain->getIntensity();
+        }
+
+        self::assertEqualsCanonicalizing(['upper_arm_left' => 9, 'upper_leg_left' => 2], $intensities);
+        self::assertSame(9, $kept->getIntensity(), 'Existing pain must be updated in place, not replaced');
+    }
+
+    public function testSyncPainsRequiresAtLeastOneRegion(): void
+    {
+        $entry = new Entry(new \DateTimeImmutable());
+        $entry->addPain(BodyRegion::UpperArmLeft, 3);
+
+        $this->expectException(\DomainException::class);
+
+        $entry->syncPains([]);
+    }
+
+    public function testRescheduleRejectsEndBeforeStart(): void
+    {
+        $entry = new Entry(new \DateTimeImmutable('2026-11-27 12:00'));
+
+        $this->expectException(\DomainException::class);
+
+        $entry->reschedule(new \DateTimeImmutable('2026-11-27 12:00'), new \DateTimeImmutable('2026-11-27 11:00'));
     }
 }

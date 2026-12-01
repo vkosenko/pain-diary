@@ -32,16 +32,61 @@ class Entry
     #[ORM\OneToMany(targetEntity: Pain::class, mappedBy: 'entry', cascade: ['persist'], orphanRemoval: true)]
     private Collection $pains;
 
-    public function __construct(\DateTimeImmutable $startedAt, ?\DateTimeImmutable $endedAt = null)
+        public function __construct(\DateTimeImmutable $startedAt, ?\DateTimeImmutable $endedAt = null)
     {
-        if (null !== $endedAt && $endedAt < $startedAt) {
-            throw new \DomainException('The end of an entry must not be before its start.');
-        }
+        self::assertValidPeriod($startedAt, $endedAt);
 
         $this->startedAt = $startedAt;
         $this->endedAt = $endedAt;
         $this->createdAt = new \DateTimeImmutable();
         $this->pains = new ArrayCollection();
+    }
+
+    public function reschedule(\DateTimeImmutable $startedAt, ?\DateTimeImmutable $endedAt): void
+    {
+        self::assertValidPeriod($startedAt, $endedAt);
+
+        $this->startedAt = $startedAt;
+        $this->endedAt = $endedAt;
+    }
+
+    /**
+     * Brings the pains in line with the given intensities: existing pains are updated in place,
+     * missing regions are removed, new ones are added.
+     *
+     * Updating instead of "remove all, add again" matters: Doctrine flushes INSERTs before
+     * DELETEs, so re-adding a region would violate the unique index (entry_id, region).
+     *
+     * @param array<string, int> $intensities BodyRegion value => intensity
+     */
+    public function syncPains(array $intensities): void
+    {
+        if ([] === $intensities) {
+            throw new \DomainException('An entry needs at least one body region.');
+        }
+
+        foreach ($this->pains->toArray() as $pain) {
+            $region = $pain->getRegion()->value;
+
+            if (!\array_key_exists($region, $intensities)) {
+                $this->pains->removeElement($pain);
+                continue;
+            }
+
+            $pain->changeIntensity($intensities[$region]);
+            unset($intensities[$region]);
+        }
+
+        foreach ($intensities as $region => $intensity) {
+            $this->addPain(BodyRegion::from($region), $intensity);
+        }
+    }
+
+    private static function assertValidPeriod(\DateTimeImmutable $startedAt, ?\DateTimeImmutable $endedAt): void
+    {
+        if (null !== $endedAt && $endedAt < $startedAt) {
+            throw new \DomainException('The end of an entry must not be before its start.');
+        }
     }
 
     public function getId(): ?int

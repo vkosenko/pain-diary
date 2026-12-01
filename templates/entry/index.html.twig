@@ -77,7 +77,7 @@
                                         until {{ entry.endedAt|date(entry.endedAt|date('Ymd') == entry.startedAt|date('Ymd') ? 'H:i' : 'd.m.Y H:i') }}
                                         · {% if minutes >= 60 %}{{ minutes // 60 }} h {% endif %}{{ minutes % 60 }} min
                                     {% else %}
-                                        open end
+                                        <a href="{{ path('app_entry_edit', {id: entry.id}) }}">open end – add end</a>
                                     {% endif %}
                                 </div>
                             </td>
@@ -89,6 +89,7 @@
                             </td>
                             <td class="text-center fw-semibold">{{ entry.maxIntensity }}</td>
                             <td class="text-end">
+                                 <a href="{{ path('app_entry_edit', {id: entry.id}) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
                                 <form method="post" action="{{ path('app_entry_delete', {id: entry.id}|merge(query)) }}" class="d-inline"
                                     data-action="submit->confirm-modal#ask"
                                     data-confirm-modal-message-param="Delete the entry from {{ entry.startedAt|date('d.m.Y H:i') }}?">

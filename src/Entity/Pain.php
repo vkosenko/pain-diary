@@ -32,17 +32,17 @@ class Pain
 
     public function __construct(Entry $entry, BodyRegion $region, int $intensity)
     {
-        if ($intensity < self::MIN_INTENSITY || $intensity > self::MAX_INTENSITY) {
-            throw new \InvalidArgumentException(sprintf(
-                'Intensity must be between %d and %d, %d given.',
-                self::MIN_INTENSITY,
-                self::MAX_INTENSITY,
-                $intensity,
-            ));
-        }
+        self::assertValidIntensity($intensity);
 
         $this->entry = $entry;
         $this->region = $region;
+        $this->intensity = $intensity;
+    }
+
+    public function changeIntensity(int $intensity): void
+    {
+        self::assertValidIntensity($intensity);
+
         $this->intensity = $intensity;
     }
 
@@ -64,5 +64,17 @@ class Pain
     public function getIntensity(): int
     {
         return $this->intensity;
+    }
+
+    private static function assertValidIntensity(int $intensity): void
+    {
+        if ($intensity < self::MIN_INTENSITY || $intensity > self::MAX_INTENSITY) {
+            throw new \InvalidArgumentException(sprintf(
+                'Intensity must be between %d and %d, %d given.',
+                self::MIN_INTENSITY,
+                self::MAX_INTENSITY,
+                $intensity,
+            ));
+        }
     }
 }

@@ -98,6 +98,34 @@ final class EntryControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'The end must not be before the start.');
     }
 
+    public function testEditsEntry(): void
+    {
+        $entry = $this->createEntry(BodyRegion::UpperArmLeft, 5); // started one hour ago, open end
+
+        $this->client->request('GET', sprintf('/entries/%d/edit', $entry->getId()));
+        self::assertResponseIsSuccessful();
+
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Berlin'));
+        $this->client->submitForm('Save changes', [
+            'pain_entry[endedAt]' => $now->format('Y-m-d\TH:i'),
+            'pain_entry[pains][0][selected]' => false,  // remove left upper arm
+            'pain_entry[pains][1][selected]' => true,   // add right upper arm
+            'pain_entry[pains][1][intensity]' => '8',
+        ]);
+
+        self::assertResponseRedirects('/entries');
+
+        $updated = $this->repository()->find($entry->getId());
+        self::assertNotNull($updated);
+        self::assertNotNull($updated->getEndedAt());
+
+        $intensities = [];
+        foreach ($updated->getPains() as $pain) {
+            $intensities[$pain->getRegion()->value] = $pain->getIntensity();
+        }
+        self::assertSame(['upper_arm_right' => 8], $intensities);
+    }
+
     private function createEntry(BodyRegion $region, int $intensity): Entry
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
