@@ -56,8 +56,8 @@
         {% if result.items is empty %}
             <div class="alert alert-info">No entries found.</div>
         {% else %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle bg-white">
+            <div class="table-responsive pd-surface">
+                <table class="table table-hover align-middle">
                     <thead>
                     <tr>
                         <th scope="col">{{ ui.sort_link('When', 'started', sort, direction, query) }}</th>
@@ -83,11 +83,15 @@
                             </td>
                             <td>
                                 {% for pain in entry.painsInBodyOrder %}
-                                    {% set badge = pain.intensity >= 7 ? 'text-bg-danger' : (pain.intensity >= 4 ? 'text-bg-warning' : 'text-bg-secondary') %}
-                                    <span class="badge {{ badge }} me-1 mb-1">{{ pain.region.label }}: {{ pain.intensity }}</span>
+                                    <span class="pd-pain">
+                                        {{ pain.region.label }}
+                                        <span class="pd-intensity" data-level="{{ pain.intensity }}">{{ pain.intensity }}</span>
+                                    </span>
                                 {% endfor %}
                             </td>
-                            <td class="text-center fw-semibold">{{ entry.maxIntensity }}</td>
+                            <td class="text-center">
+                                <span class="pd-intensity" data-level="{{ entry.maxIntensity }}">{{ entry.maxIntensity }}</span>
+                            </td>
                             <td class="text-end">
                                  <a href="{{ path('app_entry_edit', {id: entry.id}) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
                                 <form method="post" action="{{ path('app_entry_delete', {id: entry.id}|merge(query)) }}" class="d-inline"

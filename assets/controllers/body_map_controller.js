@@ -69,7 +69,10 @@ export default class extends Controller {
             const selected = this.checkboxIn(row).checked;
             row.classList.toggle('border-primary', selected);
             row.querySelector('[data-intensity]').classList.toggle('d-none', !selected);
-            row.querySelector('output').textContent = this.rangeIn(row).value;
+            
+            const output = row.querySelector('output');
+            output.textContent = this.rangeIn(row).value;
+            output.dataset.level = this.rangeIn(row).value;
         }
 
         this.chart?.update({ bodyState: this.buildBodyState() });

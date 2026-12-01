@@ -11,21 +11,23 @@
                 <div class="alert alert-danger">{{ error.messageKey }}</div>
             {% endif %}
 
-            <form method="post" action="{{ path('app_login') }}">
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input type="text" id="username" name="_username" value="{{ last_username }}"
-                           class="form-control" autocomplete="username" required autofocus>
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="_password"
-                           class="form-control" autocomplete="current-password" required>
-                </div>
-                <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
-                       value="{{ csrf_token('authenticate') }}">
-                <button type="submit" class="btn btn-primary w-100">Sign in</button>
-            </form>
+            <div class="pd-surface p-4">
+                <form method="post" action="{{ path('app_login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" id="username" name="_username" value="{{ last_username }}"
+                            class="form-control" autocomplete="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="_password"
+                            class="form-control" autocomplete="current-password" required>
+                    </div>
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
+                        value="{{ csrf_token('authenticate') }}">
+                    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                </form>
+            </div>
         </div>
     </div>
 {% endblock %}

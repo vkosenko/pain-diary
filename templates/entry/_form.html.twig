@@ -30,7 +30,7 @@
                                     type: 'range',
                                     attr: pain.intensity.vars.attr|merge({'data-action': 'input->body-map#sync'})
                                 }) }}
-                                <output class="badge text-bg-secondary fs-6">{{ pain.intensity.vars.value }}</output>
+                                <output class="pd-intensity" data-level="{{ pain.intensity.vars.value }}">{{ pain.intensity.vars.value }}</output>
                             </div>
                             {{ form_errors(pain.intensity) }}
                         </div>
