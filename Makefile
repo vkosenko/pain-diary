@@ -66,3 +66,6 @@ test: ## Run the test suite, e.g. make test c="--filter=EntryTest"
 	@$(CONSOLE) doctrine:database:create --env=test --if-not-exists --no-interaction
 	@$(CONSOLE) doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration
 	@$(PHP_CONT) bin/phpunit $(c)
+
+stan: ## Run static analysis (PHPStan)
+	@$(PHP_CONT) vendor/bin/phpstan analyse --memory-limit=512M

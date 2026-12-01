@@ -10,7 +10,6 @@ use App\Repository\EntryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 final class EntryControllerTest extends WebTestCase
 {
@@ -23,22 +22,20 @@ final class EntryControllerTest extends WebTestCase
         // Log in the real "demo" user from the configured provider. A hand-built user
         // would differ in its password hash, and Symfony would log it out on the next request.
         $userProvider = self::getContainer()->get('security.user.provider.concrete.app_users');
-        self::assertInstanceOf(UserProviderInterface::class, $userProvider);
-
         $this->client->loginUser($userProvider->loadUserByIdentifier('demo'));
     }
 
     public function testCreatesEntryWithSelectedRegions(): void
     {
-        $crawler = $this->client->request('GET', '/entries/new');
+        $this->client->request('GET', '/entries/new');
         self::assertResponseIsSuccessful();
 
-        $form = $crawler->selectButton('Save entry')->form();
-        $form['pain_entry[pains][0][selected]']->tick();   // left upper arm
-        $form['pain_entry[pains][0][intensity]'] = '7';
-        $form['pain_entry[pains][7][selected]']->tick();   // right lower leg
-        $form['pain_entry[pains][7][intensity]'] = '3';
-        $this->client->submit($form);
+        $this->client->submitForm('Save entry', [
+            'pain_entry[pains][0][selected]' => true,   // left upper arm
+            'pain_entry[pains][0][intensity]' => '7',
+            'pain_entry[pains][7][selected]' => true,   // right lower leg
+            'pain_entry[pains][7][intensity]' => '3',
+        ]);
 
         self::assertResponseRedirects('/entries');
 
@@ -87,10 +84,9 @@ final class EntryControllerTest extends WebTestCase
         self::assertNull($this->repository()->find($id));
     }
 
-    private function createEntry(BodyRegion $region, int $intensity): Entry
+        private function createEntry(BodyRegion $region, int $intensity): Entry
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
 
         $entry = new Entry(new \DateTimeImmutable('-1 hour'));
         $entry->addPain($region, $intensity);
@@ -102,9 +98,6 @@ final class EntryControllerTest extends WebTestCase
 
     private function repository(): EntryRepository
     {
-        $repository = self::getContainer()->get(EntryRepository::class);
-        self::assertInstanceOf(EntryRepository::class, $repository);
-
-        return $repository;
+        return self::getContainer()->get(EntryRepository::class);
     }
 }

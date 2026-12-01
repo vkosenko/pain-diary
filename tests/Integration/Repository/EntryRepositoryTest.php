@@ -25,13 +25,8 @@ final class EntryRepositoryTest extends KernelTestCase
         self::bootKernel();
         $container = self::getContainer();
 
-        $entityManager = $container->get(EntityManagerInterface::class);
-        $repository = $container->get(EntryRepository::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        self::assertInstanceOf(EntryRepository::class, $repository);
-
-        $this->entityManager = $entityManager;
-        $this->repository = $repository;
+        $this->entityManager = $container->get(EntityManagerInterface::class);
+        $this->repository = $container->get(EntryRepository::class);
     }
 
     public function testPaginatesResults(): void

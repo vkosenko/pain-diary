@@ -25,13 +25,14 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<BodyRegion> $regions
+     * 
      * @return PaginatedResult<Entry>
      */
     public function findPaginated(
         int $page,
         EntrySort $sort = EntrySort::OccurredAt,
-        SortDirection $direction = SortDirection::Desc,
-        /** @var list<BodyRegion> $regions */
+        SortDirection $direction = SortDirection::Desc, 
         array $regions = [], 
     ): PaginatedResult {
         $page = max(1, $page);

@@ -22,6 +22,9 @@ use Symfony\Component\Routing\Requirement\Requirement;
 #[Route('/entries')]
 final class EntryController extends AbstractController
 {
+     /**
+     * @param array<mixed> $regions raw query values, validated below
+     */
     #[Route('', name: 'app_entry_index', methods: ['GET'])]
     public function index(
         EntryRepository $entryRepository,
