@@ -6,6 +6,6 @@ namespace App\Enum;
 
 enum EntrySort: string
 {
-    case OccurredAt = 'occurred';
+    case StartedAt = 'started';
     case MaxIntensity = 'intensity';
 }

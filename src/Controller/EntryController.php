@@ -34,7 +34,7 @@ final class EntryController extends AbstractController
          #[MapQueryParameter] array $regions = [],
     ): Response {
         // Unknown values fall back to defaults instead of producing errors
-        $sortBy = EntrySort::tryFrom($sort) ?? EntrySort::OccurredAt;
+        $sortBy = EntrySort::tryFrom($sort) ?? EntrySort::StartedAt;
         $sortDirection = SortDirection::tryFrom($direction) ?? SortDirection::Desc;
         // Keep only valid region values, ignore unknown ones
         $regionFilter = array_values(array_filter(array_map(

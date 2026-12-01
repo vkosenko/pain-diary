@@ -12,14 +12,18 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EntryRepository::class)]
 #[ORM\Table(name: 'entry')]
-#[ORM\Index(name: 'idx_entry_occurred_at', columns: ['occurred_at'])]
+#[ORM\Index(name: 'idx_entry_started_at', columns: ['started_at'])]
 class Entry
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
 
     #[ORM\Column]
-    private \DateTimeImmutable $occurredAt;
+    private \DateTimeImmutable $startedAt;
+
+    /** Null means: still ongoing or unknown. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $endedAt;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -28,9 +32,14 @@ class Entry
     #[ORM\OneToMany(targetEntity: Pain::class, mappedBy: 'entry', cascade: ['persist'], orphanRemoval: true)]
     private Collection $pains;
 
-    public function __construct(\DateTimeImmutable $occurredAt)
+    public function __construct(\DateTimeImmutable $startedAt, ?\DateTimeImmutable $endedAt = null)
     {
-        $this->occurredAt = $occurredAt;
+        if (null !== $endedAt && $endedAt < $startedAt) {
+            throw new \DomainException('The end of an entry must not be before its start.');
+        }
+
+        $this->startedAt = $startedAt;
+        $this->endedAt = $endedAt;
         $this->createdAt = new \DateTimeImmutable();
         $this->pains = new ArrayCollection();
     }
@@ -40,9 +49,23 @@ class Entry
         return $this->id;
     }
 
-    public function getOccurredAt(): \DateTimeImmutable
+    public function getStartedAt(): \DateTimeImmutable
     {
-        return $this->occurredAt;
+        return $this->startedAt;
+    }
+
+    public function getEndedAt(): ?\DateTimeImmutable
+    {
+        return $this->endedAt;
+    }
+
+    public function getDurationInMinutes(): ?int
+    {
+        if (null === $this->endedAt) {
+            return null;
+        }
+
+        return intdiv($this->endedAt->getTimestamp() - $this->startedAt->getTimestamp(), 60);
     }
 
     public function getCreatedAt(): \DateTimeImmutable

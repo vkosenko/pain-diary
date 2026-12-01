@@ -74,9 +74,9 @@ final class EntryRepositoryTest extends KernelTestCase
     /**
      * @param array<string, int> $pains region value => intensity
      */
-    private function createEntry(string $occurredAt, array $pains): Entry
+    private function createEntry(string $startedAt, array $pains): Entry
     {
-        $entry = new Entry(new \DateTimeImmutable($occurredAt));
+        $entry = new Entry(new \DateTimeImmutable($startedAt));
         foreach ($pains as $region => $intensity) {
             $entry->addPain(BodyRegion::from($region), $intensity);
         }

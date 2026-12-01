@@ -84,7 +84,21 @@ final class EntryControllerTest extends WebTestCase
         self::assertNull($this->repository()->find($id));
     }
 
-        private function createEntry(BodyRegion $region, int $intensity): Entry
+    public function testRejectsEndBeforeStart(): void
+    {
+        $this->client->request('GET', '/entries/new');
+
+        $this->client->submitForm('Save entry', [
+            'pain_entry[startedAt]' => '2026-11-20T10:00',
+            'pain_entry[endedAt]' => '2026-11-20T09:00',
+            'pain_entry[pains][0][selected]' => true,
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'The end must not be before the start.');
+    }
+
+    private function createEntry(BodyRegion $region, int $intensity): Entry
     {
         $entityManager = self::getContainer()->get(EntityManagerInterface::class);
 

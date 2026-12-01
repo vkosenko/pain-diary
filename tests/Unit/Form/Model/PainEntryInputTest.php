@@ -24,7 +24,7 @@ final class PainEntryInputTest extends TestCase
     public function testToEntryContainsOnlySelectedRegions(): void
     {
         $input = new PainEntryInput();
-        $input->occurredAt = new \DateTimeImmutable('2026-11-20 08:30');
+        $input->startedAt = new \DateTimeImmutable('2026-11-20 08:30');
         $input->pains[0]->selected = true; // left upper arm
         $input->pains[0]->intensity = 4;
         $input->pains[7]->selected = true; // right lower leg
@@ -38,6 +38,6 @@ final class PainEntryInputTest extends TestCase
         }
 
         self::assertSame(['upper_arm_left' => 4, 'lower_leg_right' => 8], $painsByRegion);
-        self::assertEquals($input->occurredAt, $entry->getOccurredAt());
+        self::assertEquals($input->startedAt, $entry->getStartedAt());
     }
 }

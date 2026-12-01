@@ -24,8 +24,14 @@ final class AppFixtures extends Fixture
         $now = new \DateTimeImmutable();
 
         for ($i = 0; $i < self::ENTRY_COUNT; ++$i) {
-            $hoursAgo = $i * 13 + mt_rand(0, 6);
-            $entry = new Entry($now->modify(sprintf('-%d hours', $hoursAgo)));
+            $startedAt = $now->modify(sprintf('-%d hours', $i * 13 + mt_rand(3, 9)));
+
+            // Most entries have a known end, some are open (ongoing/unknown)
+            $endedAt = mt_rand(1, 4) > 1
+                ? $startedAt->modify(sprintf('+%d minutes', mt_rand(2, 16) * 15))
+                : null;
+
+            $entry = new Entry($startedAt, $endedAt);
 
             shuffle($regions);
             foreach (array_slice($regions, 0, mt_rand(1, 3)) as $region) {

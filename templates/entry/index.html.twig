@@ -60,7 +60,7 @@
                 <table class="table table-hover align-middle bg-white">
                     <thead>
                     <tr>
-                        <th scope="col">{{ ui.sort_link('Date', 'occurred', sort, direction, query) }}</th>
+                        <th scope="col">{{ ui.sort_link('When', 'started', sort, direction, query) }}</th>
                         <th scope="col">Pain</th>
                         <th scope="col" class="text-center">{{ ui.sort_link('Max. intensity', 'intensity', sort, direction, query) }}</th>
                         <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
@@ -70,7 +70,16 @@
                     {% for entry in result.items %}
                         <tr>
                             <td class="text-nowrap" title="Recorded {{ entry.createdAt|date('d.m.Y H:i') }}">
-                                {{ entry.occurredAt|date('d.m.Y H:i') }}
+                                {{ entry.startedAt|date('d.m.Y H:i') }}
+                                {% set minutes = entry.durationInMinutes %}
+                                <div class="small text-muted">
+                                    {% if minutes is not null %}
+                                        until {{ entry.endedAt|date(entry.endedAt|date('Ymd') == entry.startedAt|date('Ymd') ? 'H:i' : 'd.m.Y H:i') }}
+                                        · {% if minutes >= 60 %}{{ minutes // 60 }} h {% endif %}{{ minutes % 60 }} min
+                                    {% else %}
+                                        open end
+                                    {% endif %}
+                                </div>
                             </td>
                             <td>
                                 {% for pain in entry.painsInBodyOrder %}
@@ -82,7 +91,7 @@
                             <td class="text-end">
                                 <form method="post" action="{{ path('app_entry_delete', {id: entry.id}|merge(query)) }}" class="d-inline"
                                     data-action="submit->confirm-modal#ask"
-                                    data-confirm-modal-message-param="Delete the entry from {{ entry.occurredAt|date('d.m.Y H:i') }}?">
+                                    data-confirm-modal-message-param="Delete the entry from {{ entry.startedAt|date('d.m.Y H:i') }}?">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete-entry-' ~ entry.id) }}">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>

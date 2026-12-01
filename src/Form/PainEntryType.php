@@ -24,12 +24,10 @@ final class PainEntryType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('occurredAt', DateTimeType::class, [
-                'label' => 'When?',
-                'widget' => 'single_text',
-                'input' => 'datetime_immutable',
-                'model_timezone' => 'UTC',
-                'view_timezone' => $this->timezone,
+            ->add('startedAt', DateTimeType::class, $this->dateTimeOptions('From'))
+            ->add('endedAt', DateTimeType::class, $this->dateTimeOptions('To') + [
+                'required' => false,
+                'help' => 'Leave empty if the pain is still ongoing.',
             ])
             ->add('pains', CollectionType::class, [
                 'entry_type' => PainType::class,
@@ -42,5 +40,21 @@ final class PainEntryType extends AbstractType
         $resolver->setDefaults([
             'data_class' => PainEntryInput::class,
         ]);
+    }
+
+    /**
+     * Stored in UTC, displayed and entered in the app's timezone.
+     *
+     * @return array<string, mixed>
+     */
+    private function dateTimeOptions(string $label): array
+    {
+        return [
+            'label' => $label,
+            'widget' => 'single_text',
+            'input' => 'datetime_immutable',
+            'model_timezone' => 'UTC',
+            'view_timezone' => $this->timezone,
+        ];
     }
 }

@@ -31,7 +31,7 @@ class EntryRepository extends ServiceEntityRepository
      */
     public function findPaginated(
         int $page,
-        EntrySort $sort = EntrySort::OccurredAt,
+        EntrySort $sort = EntrySort::StartedAt,
         SortDirection $direction = SortDirection::Desc, 
         array $regions = [], 
     ): PaginatedResult {
@@ -44,7 +44,7 @@ class EntryRepository extends ServiceEntityRepository
                 Pain::class,
             ))
             ->orderBy(match ($sort) {
-                EntrySort::OccurredAt => 'e.occurredAt',
+                EntrySort::StartedAt => 'e.startedAt',
                 EntrySort::MaxIntensity => 'maxIntensity',
             }, strtoupper($direction->value))
             ->addOrderBy('e.id', 'DESC') // stable order for equal values

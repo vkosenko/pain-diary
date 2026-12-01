@@ -12,8 +12,12 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 final class PainEntryInput
 {
     #[Assert\NotNull]
-    #[Assert\LessThanOrEqual('now', message: 'The date cannot be in the future.')]
-    public ?\DateTimeImmutable $occurredAt;
+    #[Assert\LessThanOrEqual('now', message: 'The start cannot be in the future.')]
+    public ?\DateTimeImmutable $startedAt;
+
+    #[Assert\LessThanOrEqual('now', message: 'The end cannot be in the future.')]
+    #[Assert\GreaterThanOrEqual(propertyPath: 'startedAt', message: 'The end must not be before the start.')]
+    public ?\DateTimeImmutable $endedAt = null;
 
     /** @var list<PainInput> */
     #[Assert\Valid]
@@ -21,7 +25,7 @@ final class PainEntryInput
 
     public function __construct()
     {
-        $this->occurredAt = new \DateTimeImmutable();
+        $this->startedAt = new \DateTimeImmutable();
         $this->pains = array_map(
             static fn (BodyRegion $region): PainInput => new PainInput($region),
             BodyRegion::cases(),
@@ -44,11 +48,11 @@ final class PainEntryInput
 
     public function toEntry(): Entry
     {
-        if (null === $this->occurredAt) {
-            throw new \LogicException('Cannot create an entry without a date. Validate the input first.');
+        if (null === $this->startedAt) {
+            throw new \LogicException('Cannot create an entry without a start. Validate the input first.');
         }
 
-        $entry = new Entry($this->occurredAt);
+        $entry = new Entry($this->startedAt, $this->endedAt);
         foreach ($this->pains as $pain) {
             if ($pain->selected && null !== $pain->intensity) {
                 $entry->addPain($pain->region, $pain->intensity);

@@ -67,4 +67,23 @@ final class EntryTest extends TestCase
             $regions,
         );
     }
+
+        public function testEndMustNotBeBeforeStart(): void
+    {
+        $this->expectException(\DomainException::class);
+
+        new Entry(new \DateTimeImmutable('2026-11-27 12:00'), new \DateTimeImmutable('2026-11-27 11:59'));
+    }
+
+    public function testDurationInMinutes(): void
+    {
+        $entry = new Entry(new \DateTimeImmutable('2026-11-27 12:00'), new \DateTimeImmutable('2026-11-27 13:45'));
+
+        self::assertSame(105, $entry->getDurationInMinutes());
+    }
+
+    public function testDurationIsNullWithoutEnd(): void
+    {
+        self::assertNull((new Entry(new \DateTimeImmutable()))->getDurationInMinutes());
+    }
 }

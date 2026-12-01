@@ -14,7 +14,10 @@
         </div>
 
         <div class="col-lg-7">
-            {{ form_row(form.occurredAt) }}
+            <div class="row g-2">
+                <div class="col-sm-6">{{ form_row(form.startedAt) }}</div>
+                <div class="col-sm-6">{{ form_row(form.endedAt) }}</div>
+            </div>
             {{ form_errors(form.pains) }}
 
             <div class="row row-cols-1 row-cols-sm-2 g-2">
