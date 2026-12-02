@@ -1,16 +1,67 @@
-name: Build & Deploy
+name: CI/CD
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  test:
+    name: Tests & static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # Same dev image as locally – CI runs in exactly the environment we develop in
+      - name: Build dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: dev
+          load: true
+          tags: pain-diary-php
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
+
+      # Install before starting, so the container is healthy right away
+      - name: Install dependencies
+        run: docker compose run --rm --no-deps -T php composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Start containers
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Validate composer.json
+        run: docker compose exec -T php composer validate --strict
+
+      - name: Lint container, Twig and YAML
+        run: |
+          docker compose exec -T php bin/console lint:container
+          docker compose exec -T php bin/console lint:twig templates
+          docker compose exec -T php bin/console lint:yaml config --parse-tags
+
+      - name: Validate Doctrine mapping
+        run: docker compose exec -T php bin/console doctrine:schema:validate
+
+      - name: PHPStan
+        run: make stan
+
+      - name: PHPUnit
+        run: make test
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+
   build:
     name: Build image
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04-arm # native ARM runner, the VPS is aarch64
     permissions:
       contents: read
@@ -38,8 +89,8 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=prod
+          cache-to: type=gha,scope=prod,mode=max
 
   deploy:
     name: Deploy to demo
